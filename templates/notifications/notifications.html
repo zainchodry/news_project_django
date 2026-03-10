@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications — NewsHub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🔔 Notifications</h1>
+    <p>Stay updated with activity on your articles</p>
+</div>
+
+{% if notifications %}
+<div>
+    {% for notification in notifications %}
+    <div class="notification-item {% if not notification.is_read %}unread{% endif %}">
+        <div class="notification-icon {{ notification.notification_type }}">
+            {% if notification.notification_type == 'like' %}👍
+            {% elif notification.notification_type == 'comment' %}💬
+            {% elif notification.notification_type == 'reply' %}↩️
+            {% endif %}
+        </div>
+        <div class="notification-content">
+            <p class="message">{{ notification.message }}</p>
+            <span class="time">{{ notification.created_at|timesince }} ago</span>
+        </div>
+        <div class="notification-actions">
+            {% if not notification.is_read %}
+            <a href="{% url 'mark_notification_read' pk=notification.pk %}" class="btn btn-secondary btn-sm">Mark Read</a>
+            {% else %}
+            <span class="badge badge-success">Read</span>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">🔔</div>
+    <h3>No Notifications</h3>
+    <p>You're all caught up! We'll notify you when something happens.</p>
+    <a href="{% url 'article_list' %}" class="btn btn-primary">Browse Articles</a>
+</div>
+{% endif %}
+{% endblock %}

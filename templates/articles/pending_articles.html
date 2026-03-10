@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Pending Articles — NewsHub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🔍 Pending Approval</h1>
+    <p>Review and approve submitted articles</p>
+</div>
+
+{% if articles %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Submitted</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for article in articles %}
+            <tr>
+                <td><strong>{{ article.title }}</strong></td>
+                <td>
+                    <div class="d-flex align-center gap-sm">
+                        <div class="author-avatar" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#06b6d4);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:0.65rem;font-weight:700;">{{ article.author.username|make_list|first|upper }}</div>
+                        {{ article.author.username }}
+                    </div>
+                </td>
+                <td>
+                    {% if article.category %}
+                    <span class="badge badge-primary">{{ article.category.name }}</span>
+                    {% else %}
+                    <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+                <td>{{ article.created_at|date:"M d, Y" }}</td>
+                <td>
+                    <div class="actions">
+                        <a href="{% url 'approve_article' pk=article.pk %}" class="btn btn-success btn-sm">✅ Approve</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">✅</div>
+    <h3>All Caught Up!</h3>
+    <p>There are no articles waiting for approval.</p>
+</div>
+{% endif %}
+{% endblock %}

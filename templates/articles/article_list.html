@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Latest News — NewsHub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-actions">
+        <div>
+            <h1>📰 Latest News</h1>
+            <p>Stay informed with the latest articles from our community</p>
+        </div>
+        {% if user.is_authenticated and user.profile.role != 'reader' %}
+        <a href="{% url 'create_article' %}" class="btn btn-primary">✏️ Write Article</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if articles %}
+<div class="articles-grid">
+    {% for article in articles %}
+    <div class="article-card">
+        <div class="card-img-wrapper">
+            {% if article.image %}
+            <img src="{{ article.image.url }}" alt="{{ article.title }}" class="card-img">
+            {% else %}
+            <div class="no-image">📰</div>
+            {% endif %}
+            {% if article.category %}
+            <span class="badge badge-primary category-badge">{{ article.category.name }}</span>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <h3 class="card-title">
+                <a href="{% url 'article_detail' slug=article.slug %}">{{ article.title }}</a>
+            </h3>
+            <p class="card-text">{{ article.content|truncatewords:30 }}</p>
+            <div class="card-meta">
+                <div class="author">
+                    <div class="author-avatar">{{ article.author.username|make_list|first|upper }}</div>
+                    <span>{{ article.author.username }}</span>
+                </div>
+                <span>{{ article.created_at|timesince }} ago</span>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📭</div>
+    <h3>No Articles Yet</h3>
+    <p>Be the first to publish an article on NewsHub!</p>
+    {% if user.is_authenticated and user.profile.role != 'reader' %}
+    <a href="{% url 'create_article' %}" class="btn btn-primary">✏️ Write Your First Article</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

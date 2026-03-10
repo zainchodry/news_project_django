@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Bookmarks — NewsHub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🔖 Saved Articles</h1>
+    <p>Your bookmarked articles for later reading</p>
+</div>
+
+{% if bookmarks %}
+<div class="articles-grid">
+    {% for bookmark in bookmarks %}
+    <div class="article-card">
+        <div class="card-img-wrapper">
+            {% if bookmark.article.image %}
+            <img src="{{ bookmark.article.image.url }}" alt="{{ bookmark.article.title }}" class="card-img">
+            {% else %}
+            <div class="no-image">📰</div>
+            {% endif %}
+            {% if bookmark.article.category %}
+            <span class="badge badge-primary category-badge">{{ bookmark.article.category.name }}</span>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <h3 class="card-title">
+                <a href="{% url 'article_detail' slug=bookmark.article.slug %}">{{ bookmark.article.title }}</a>
+            </h3>
+            <p class="card-text">{{ bookmark.article.content|truncatewords:25 }}</p>
+            <div class="card-meta">
+                <div class="author">
+                    <div class="author-avatar">{{ bookmark.article.author.username|make_list|first|upper }}</div>
+                    <span>{{ bookmark.article.author.username }}</span>
+                </div>
+                <a href="{% url 'save_article' slug=bookmark.article.slug %}" class="btn btn-danger btn-sm" title="Remove bookmark">🗑</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">🔖</div>
+    <h3>No Bookmarks Yet</h3>
+    <p>Save articles to read them later!</p>
+    <a href="{% url 'article_list' %}" class="btn btn-primary">Browse Articles</a>
+</div>
+{% endif %}
+{% endblock %}

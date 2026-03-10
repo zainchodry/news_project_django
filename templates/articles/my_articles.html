@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}My Articles — NewsHub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-actions">
+        <div>
+            <h1>📄 My Articles</h1>
+            <p>Manage your published and draft articles</p>
+        </div>
+        <a href="{% url 'create_article' %}" class="btn btn-primary">✏️ Write New Article</a>
+    </div>
+</div>
+
+{% if articles %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for article in articles %}
+            <tr>
+                <td>
+                    <strong>
+                        {% if article.status == 'published' %}
+                        <a href="{% url 'article_detail' slug=article.slug %}">{{ article.title }}</a>
+                        {% else %}
+                        {{ article.title }}
+                        {% endif %}
+                    </strong>
+                </td>
+                <td>
+                    {% if article.category %}
+                    <span class="badge badge-primary">{{ article.category.name }}</span>
+                    {% else %}
+                    <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if article.status == 'draft' %}
+                    <span class="badge badge-info">Draft</span>
+                    {% elif article.status == 'pending' %}
+                    <span class="badge badge-warning">Pending</span>
+                    {% elif article.status == 'published' %}
+                    <span class="badge badge-success">Published</span>
+                    {% endif %}
+                </td>
+                <td>{{ article.created_at|date:"M d, Y" }}</td>
+                <td>
+                    <div class="actions">
+                        <a href="{% url 'update_article' pk=article.pk %}" class="btn btn-secondary btn-sm">✏️ Edit</a>
+                        <a href="{% url 'delete_article' pk=article.pk %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this article?');">🗑 Delete</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📝</div>
+    <h3>No Articles Yet</h3>
+    <p>Start writing your first article!</p>
+    <a href="{% url 'create_article' %}" class="btn btn-primary">✏️ Write Your First Article</a>
+</div>
+{% endif %}
+{% endblock %}
