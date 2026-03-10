@@ -101,3 +101,9 @@ yarn-error.log
 .vscode/settings.json
 .vscode/launch.json
 .DS_Store
+
+venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
